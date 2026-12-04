@@ -32,7 +32,7 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.TF_PLUGIN_CACHE_DIR }}
-          key: tf-plugins-${{ runner.os }}-${{ hashFiles('**/versions.tf', 'examples/*/main.tf') }}
+          key: tf-plugins-${{ runner.os }}-${{ hashFiles('**/*.tf') }}
           restore-keys: tf-plugins-${{ runner.os }}-
       - name: terraform fmt
         run: terraform fmt -check -recursive -diff
@@ -43,7 +43,10 @@ jobs:
           for dir in . examples/*/; do
             echo "::group::$dir"
             # Examples point path_to_red5pro_build at a local zip checked by fileexists().
-            [ "$dir" = "." ] || touch "${dir}red5pro-server-0.0.0.b0-release.zip"
+            if [ "$dir" != "." ]; then
+              zip=$(sed -nE 's/^[[:space:]]*path_to_red5pro_build[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "${dir}main.tf" | head -n 1)
+              if [ -n "$zip" ]; then touch "${dir}${zip}"; fi
+            fi
             if ! (cd "$dir" && terraform init -backend=false -input=false -no-color >/dev/null && terraform validate -no-color); then
               echo "::error::terraform validate failed in $dir"
               rc=1

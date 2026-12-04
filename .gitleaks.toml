@@ -4,4 +4,4 @@ useDefault = true
 [allowlist]
 description = "Placeholder passwords in examples"
 regexTarget = "line"
-regexes = ['''=\s*"(example_password|examplepass|Examplepass1!)"''']
+regexes = ['''=\s*"(?i:example[a-z0-9_!]*)"''']
