@@ -335,6 +335,10 @@ resource "oci_core_instance" "red5pro_kafka" {
     nsg_ids          = [oci_core_network_security_group.red5pro_kafka_network_security_group[0].id]
   }
 
+  instance_options {
+    are_legacy_imds_endpoints_disabled = true
+  }
+
   metadata = {
     ssh_authorized_keys = local.ssh_public_key
   }
@@ -424,6 +428,10 @@ resource "oci_core_instance" "red5pro_rabbitmq" {
     assign_public_ip = true
     subnet_id        = local.subnet_id
     nsg_ids          = [oci_core_network_security_group.red5pro_rabbitmq_network_security_group[0].id]
+  }
+
+  instance_options {
+    are_legacy_imds_endpoints_disabled = true
   }
 
   metadata = {
@@ -535,6 +543,10 @@ resource "oci_core_instance" "red5pro_sm" {
     assign_public_ip = true
     subnet_id        = local.subnet_id
     nsg_ids          = [oci_core_network_security_group.red5pro_stream_manager_network_security_group[0].id]
+  }
+
+  instance_options {
+    are_legacy_imds_endpoints_disabled = true
   }
 
   metadata = {
@@ -786,6 +798,10 @@ resource "oci_core_instance_configuration" "red5pro_instance_configuration" {
         image_id    = oci_core_image.red5pro_sm_image[0].id
       }
 
+      instance_options {
+        are_legacy_imds_endpoints_disabled = true
+      }
+
       metadata = {
         ssh_authorized_keys = local.ssh_public_key
         user_data = base64encode(<<-EOF
@@ -806,6 +822,10 @@ resource "oci_core_instance_configuration" "red5pro_instance_configuration" {
         )
       }
     }
+  }
+
+  lifecycle {
+    ignore_changes = [instance_details[0].launch_details[0].instance_options]
   }
 }
 
