@@ -755,6 +755,14 @@ output "module_output_eu-frankfurt-1" {
 
 ---
 
+## Instance metadata protection
+
+- Stream Manager, Kafka and RabbitMQ instances are created with the legacy metadata endpoint (IMDSv1, `/opc/v1/`) disabled. Only IMDSv2 (`/opc/v2/`) is available on them.
+- The Stream Manager installs `red5-block-imds.service`. It adds a `DOCKER-USER` iptables rule that drops container traffic to `169.254.169.254:80`, so the Stream Manager containers cannot read the instance metadata. DNS on the same address and metadata access from the host itself keep working. `sm.service` does not start without this rule.
+- Existing deployments: Kafka, RabbitMQ and the Stream Manager instance get IMDSv1 disabled in place on the next `terraform apply`. The container rule and, for `autoscale`, the instance configuration setting apply only to Stream Managers created by a new deployment.
+
+---
+
 ## Red5 AI Skills
 
 Use the **Red5 AI skills** to help your AI coding assistant build real-time video applications with Red5 Pro and Red5 Cloud, with guidance grounded in Red5 documentation. [Download the skill from GitHub](https://github.com/red5pro/red5pro-skills) or install it by running `npx red5pro-skills` in your terminal.
